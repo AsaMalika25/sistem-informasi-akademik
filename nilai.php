@@ -1,16 +1,27 @@
 <?php
-require_once 'config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 
 $judul_halaman = 'Daftar Nilai';
 $halaman_aktif = 'nilai';
 
 $cari = trim($_GET['cari'] ?? '');
 
-// Menggunakan view V_NILAI agar kolom nilai_akhir dan huruf_mutu langsung tampil
+// InfinityFree: hitung nilai terkini melalui derived table sebagai pengganti V_NILAI.
 $sql = "SELECT v.nim, m.nama_mhs, v.id_kelas, mk.kode_mk, mk.nama_mk,
                k.periode, v.nilai_tugas, v.nilai_uts, v.nilai_uas,
                v.nilai_akhir, v.huruf_mutu
-        FROM V_NILAI v
+        FROM (
+SELECT x.nim, x.id_kelas, x.nilai_tugas, x.nilai_uts, x.nilai_uas, x.nilai_akhir,
+  CASE WHEN x.nilai_akhir IS NULL THEN NULL
+       WHEN x.nilai_akhir >= 85 THEN 'A'  WHEN x.nilai_akhir >= 80 THEN 'A-'
+       WHEN x.nilai_akhir >= 75 THEN 'B+' WHEN x.nilai_akhir >= 70 THEN 'B'
+       WHEN x.nilai_akhir >= 65 THEN 'B-' WHEN x.nilai_akhir >= 60 THEN 'C+'
+       WHEN x.nilai_akhir >= 55 THEN 'C'  WHEN x.nilai_akhir >= 45 THEN 'D'
+       ELSE 'E' END AS huruf_mutu
+FROM (SELECT nim, id_kelas, nilai_tugas, nilai_uts, nilai_uas,
+             ROUND(0.3*nilai_tugas + 0.3*nilai_uts + 0.4*nilai_uas, 2) AS nilai_akhir
+      FROM NILAI) x
+        ) v
         JOIN MAHASISWA m ON m.nim = v.nim
         JOIN KELAS k ON k.id_kelas = v.id_kelas
         JOIN MATAKULIAH mk ON mk.kode_mk = k.kode_mk
@@ -31,14 +42,14 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $daftar_nilai = $stmt->fetchAll();
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="card">
-    <h1>Daftar Nilai (NILAI &amp; V_NILAI)</h1>
+    <h1>Daftar Nilai</h1>
     <p class="subtitle">
         Menampilkan nilai tugas, UTS, UAS dari tabel <strong>NILAI</strong> beserta
-        <code>nilai_akhir</code> dan <code>huruf_mutu</code> dari view <strong>V_NILAI</strong>.
+        <code>nilai_akhir</code> dan <code>huruf_mutu</code> dengan bobot 30% tugas, 30% UTS, dan 40% UAS.
     </p>
 
     <form method="GET" action="nilai.php" class="filter-form">
@@ -94,4 +105,4 @@ require_once 'includes/header.php';
     </div>
 </div>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

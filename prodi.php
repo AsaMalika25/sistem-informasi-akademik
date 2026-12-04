@@ -1,5 +1,5 @@
 <?php
-require_once 'config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 
 $judul_halaman = 'Daftar Program Studi';
 $halaman_aktif = 'prodi';
@@ -11,7 +11,7 @@ $sql = "SELECT p.kode_prodi, p.nama_prodi, p.kode_fak, f.nama_fak
         ORDER BY p.kode_prodi ASC";
 $daftar_prodi = $pdo->query($sql)->fetchAll();
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="card">
@@ -50,4 +50,4 @@ require_once 'includes/header.php';
     </div>
 </div>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

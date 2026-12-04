@@ -1,5 +1,5 @@
 <?php
-require_once 'config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 
 $judul_halaman = 'Daftar Fakultas';
 $halaman_aktif = 'fakultas';
@@ -8,7 +8,7 @@ $halaman_aktif = 'fakultas';
 $stmt = $pdo->query("SELECT kode_fak, nama_fak FROM FAKULTAS ORDER BY kode_fak ASC");
 $daftar_fakultas = $stmt->fetchAll();
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="card">
@@ -43,4 +43,4 @@ require_once 'includes/header.php';
     </div>
 </div>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

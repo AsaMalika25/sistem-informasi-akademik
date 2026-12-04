@@ -1,19 +1,19 @@
 <?php
-require_once 'config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 
 $judul_halaman = 'Dashboard';
 $halaman_aktif = 'index';
 
 // Daftar tabel resmi dari database siakad_uhamka beserta tujuan halamannya
 $ringkasan_tabel = [
-    ['tabel' => 'fakultas',   'judul' => 'fakultas',    'url' => 'fakultas.php'],
-    ['tabel' => 'kelas',      'judul' => 'kelas',       'url' => 'kelas.php'],
-    ['tabel' => 'krs',        'judul' => 'krs',         'url' => 'krs.php'],
-    ['tabel' => 'mahasiswa',  'judul' => 'mahasiswa',   'url' => 'mahasiswa.php'],
-    ['tabel' => 'matakuliah', 'judul' => 'matakuliah', ' url' => 'matakuliah.php'],
-    ['tabel' => 'nilai',      'judul' => 'nilai',       'url' => 'nilai.php'],
-    ['tabel' => 'prodi',      'judul' => 'prodi',       'url' => 'prodi.php'],
-    ['tabel' => 'dosen',      'judul' => 'dosen',       'url' => 'dosen.php'],
+    ['tabel' => 'FAKULTAS',   'judul' => 'fakultas',    'url' => 'fakultas.php'],
+    ['tabel' => 'KELAS',      'judul' => 'kelas',       'url' => 'kelas.php'],
+    ['tabel' => 'KRS',        'judul' => 'krs',         'url' => 'krs.php'],
+    ['tabel' => 'MAHASISWA',  'judul' => 'mahasiswa',   'url' => 'mahasiswa.php'],
+    ['tabel' => 'MATAKULIAH', 'judul' => 'matakuliah', 'url' => 'matakuliah.php'],
+    ['tabel' => 'NILAI',      'judul' => 'nilai',       'url' => 'nilai.php'],
+    ['tabel' => 'PRODI',      'judul' => 'prodi',       'url' => 'prodi.php'],
+    ['tabel' => 'DOSEN',      'judul' => 'dosen',       'url' => 'dosen.php'],
 ];
 
 // Hitung jumlah baris di masing-masing tabel
@@ -23,7 +23,7 @@ foreach ($ringkasan_tabel as &$item) {
 }
 unset($item);
 
-require_once 'includes/header.php';
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="card">
@@ -44,4 +44,4 @@ require_once 'includes/header.php';
     </div>
 </div>
 
-<?php require_once 'includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
