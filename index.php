@@ -6,14 +6,14 @@ $halaman_aktif = 'index';
 
 // Daftar tabel resmi dari database siakad_uhamka beserta tujuan halamannya
 $ringkasan_tabel = [
-    ['tabel' => 'FAKULTAS',   'judul' => 'Fakultas',    'url' => 'fakultas.php'],
-    ['tabel' => 'PRODI',      'judul' => 'Program Studi', 'url' => 'prodi.php'],
-    ['tabel' => 'MAHASISWA',  'judul' => 'Mahasiswa',   'url' => 'mahasiswa.php'],
-    ['tabel' => 'DOSEN',      'judul' => 'Dosen',       'url' => 'dosen.php'],
-    ['tabel' => 'MATAKULIAH', 'judul' => 'Mata Kuliah', 'url' => 'matakuliah.php'],
-    ['tabel' => 'KELAS',      'judul' => 'Kelas',       'url' => 'kelas.php'],
-    ['tabel' => 'KRS',        'judul' => 'KRS',         'url' => 'krs.php'],
-    ['tabel' => 'NILAI',      'judul' => 'Nilai',       'url' => 'nilai.php'],
+    ['tabel' => 'fakultas',   'judul' => 'fakultas',    'url' => 'fakultas.php'],
+    ['tabel' => 'kelas',      'judul' => 'kelas',       'url' => 'kelas.php'],
+    ['tabel' => 'krs',        'judul' => 'krs',         'url' => 'krs.php'],
+    ['tabel' => 'mahasiswa',  'judul' => 'mahasiswa',   'url' => 'mahasiswa.php'],
+    ['tabel' => 'matakuliah', 'judul' => 'matakuliah', ' url' => 'matakuliah.php'],
+    ['tabel' => 'nilai',      'judul' => 'nilai',       'url' => 'nilai.php'],
+    ['tabel' => 'prodi',      'judul' => 'prodi',       'url' => 'prodi.php'],
+    ['tabel' => 'dosen',      'judul' => 'dosen',       'url' => 'dosen.php'],
 ];
 
 // Hitung jumlah baris di masing-masing tabel

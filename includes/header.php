@@ -26,7 +26,7 @@ $daftar_menu = [
 <body>
     <header class="topbar">
         <div class="topbar-inner">
-            <a href="index.php" class="brand">SIAKAD (siakad_uhamka)</a>
+            <a href="../index.php" class="brand">SIAKAD (siakad_uhamka)</a>
             <nav class="nav">
                 <?php foreach ($daftar_menu as $kode => $menu) : ?>
                     <a href="<?= e($menu['url']) ?>"
