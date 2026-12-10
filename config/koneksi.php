@@ -5,7 +5,7 @@
  */
 
 $host     = 'localhost';
-$dbname   = 'siakad_uhamka';
+$dbname   = 'bd3f_kelompok1_praktikum_siakademik';
 $username = 'root';
 $password = '';
 $charset  = 'utf8mb4';

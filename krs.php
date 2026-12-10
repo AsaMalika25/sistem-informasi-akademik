@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/config/koneksi.php';
+require_once __DIR__ . '/includes/auth.php';
+$current_user = require_page_access($pdo, 'krs');
 
 $judul_halaman = 'Daftar KRS';
 $halaman_aktif = 'krs';
@@ -9,12 +11,17 @@ $status_ambil = trim($_GET['status_ambil'] ?? '');
 
 $sql = "SELECT r.nim, m.nama_mhs, r.id_kelas, mk.kode_mk, mk.nama_mk,
                k.periode, k.label, r.tgl_ambil, r.status_ambil
-        FROM KRS r
-        JOIN MAHASISWA m ON m.nim = r.nim
-        JOIN KELAS k ON k.id_kelas = r.id_kelas
-        JOIN MATAKULIAH mk ON mk.kode_mk = k.kode_mk
+        FROM krs r
+        JOIN mahasiswa m ON m.nim = r.nim
+        JOIN kelas k ON k.id_kelas = r.id_kelas
+        JOIN mata_kuliah mk ON mk.kode_mk = k.kode_mk
         WHERE 1=1";
 $params = [];
+
+if ($current_user['role'] === 'mahasiswa') {
+    $sql .= " AND r.nim = ?";
+    $params[] = $current_user['nim'];
+}
 
 if ($cari !== '') {
     $sql .= " AND (r.nim LIKE ? OR m.nama_mhs LIKE ? OR r.id_kelas LIKE ?)";
@@ -43,17 +50,23 @@ require_once __DIR__ . '/includes/header.php';
     <p class="subtitle">Menampilkan pengambilan kelas oleh mahasiswa beserta tanggal dan status persetujuannya.</p>
 
     <form method="GET" action="krs.php" class="filter-form">
-        <input type="text" name="cari" placeholder="Cari nim, nama_mhs, atau id_kelas..."
-               value="<?= e($cari) ?>">
+        <label class="field" for="cari-krs">
+            Cari KRS
+            <input id="cari-krs" type="text" name="cari" placeholder="NIM, nama mahasiswa, atau ID kelas"
+                   value="<?= e($cari) ?>">
+        </label>
 
-        <select name="status_ambil">
-            <option value="">-- Semua status_ambil --</option>
-            <?php foreach (['Diajukan', 'Disetujui', 'Batal'] as $pilihan) : ?>
-                <option value="<?= e($pilihan) ?>" <?= $status_ambil === $pilihan ? 'selected' : '' ?>>
-                    <?= e($pilihan) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
+        <label class="field" for="status-krs">
+            Status pengambilan
+            <select id="status-krs" name="status_ambil">
+                <option value="">Semua status</option>
+                <?php foreach (['Diajukan', 'Disetujui', 'Batal'] as $pilihan) : ?>
+                    <option value="<?= e($pilihan) ?>" <?= $status_ambil === $pilihan ? 'selected' : '' ?>>
+                        <?= e($pilihan) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </label>
 
         <button type="submit" class="btn">Filter</button>
         <a href="krs.php" class="btn btn-reset">Reset</a>
@@ -64,13 +77,13 @@ require_once __DIR__ . '/includes/header.php';
             <thead>
                 <tr>
                     <th>No</th>
-                    <th>nim</th>
-                    <th>nama_mhs</th>
-                    <th>id_kelas</th>
-                    <th>Mata Kuliah (kode_mk - nama_mk)</th>
-                    <th>periode / label</th>
-                    <th>tgl_ambil</th>
-                    <th>status_ambil</th>
+                    <th>NIM</th>
+                    <th>NAMA MAHASISWA</th>
+                    <th>ID KELAS</th>
+                    <th>MATA KULIAH</th>
+                    <th>PERIODE / KELAS</th>
+                    <th>TANGGAL AMBIL</th>
+                    <th>STATUS</th>
                 </tr>
             </thead>
             <tbody>
