@@ -25,11 +25,12 @@ $sql = "SELECT n.nim, m.nama_mhs, mk.kode_mk, mk.nama_mk, mk.sks, k.periode, k.l
                d.nama_dosen, n.nilai_tugas, n.nilai_uts, n.nilai_uas,
                {$nilai_akhir} AS nilai_akhir, {$huruf_mutu} AS huruf_mutu
         FROM nilai n
+        JOIN krs r ON r.nim = n.nim AND r.id_kelas = n.id_kelas AND r.status_ambil = 'Disetujui'
         JOIN mahasiswa m ON m.nim = n.nim
         JOIN kelas k ON k.id_kelas = n.id_kelas
         JOIN mata_kuliah mk ON mk.kode_mk = k.kode_mk
         JOIN dosen d ON d.nidn = k.nidn
-        WHERE 1=1";
+        WHERE n.nilai_tugas IS NOT NULL AND n.nilai_uts IS NOT NULL AND n.nilai_uas IS NOT NULL";
 $params = [];
 
 if ($current_user['role'] === 'dosen') {
@@ -47,10 +48,13 @@ $daftar_transkrip = $stmt->fetchAll();
 
 $daftar_mahasiswa = [];
 if ($current_user['role'] !== 'mahasiswa') {
-    $student_sql = 'SELECT DISTINCT m.nim, m.nama_mhs FROM nilai n JOIN mahasiswa m ON m.nim = n.nim JOIN kelas k ON k.id_kelas = n.id_kelas';
+    $student_sql = "SELECT DISTINCT m.nim, m.nama_mhs FROM nilai n
+                    JOIN krs r ON r.nim = n.nim AND r.id_kelas = n.id_kelas AND r.status_ambil = 'Disetujui'
+                    JOIN mahasiswa m ON m.nim = n.nim JOIN kelas k ON k.id_kelas = n.id_kelas
+                    WHERE n.nilai_tugas IS NOT NULL AND n.nilai_uts IS NOT NULL AND n.nilai_uas IS NOT NULL";
     $student_params = [];
     if ($current_user['role'] === 'dosen') {
-        $student_sql .= ' WHERE k.nidn = ?';
+        $student_sql .= ' AND k.nidn = ?';
         $student_params[] = $current_user['nidn'];
     }
     $student_sql .= ' ORDER BY m.nama_mhs';
@@ -65,7 +69,7 @@ require_once __DIR__ . '/includes/header.php';
 <div class="card">
     <header class="page-heading"><div>
         <h1>Transkrip Nilai</h1>
-        <p class="subtitle">Hasil nilai mata kuliah yang telah dimasukkan oleh dosen.</p>
+        <p class="subtitle">Nilai lengkap dari KRS yang disetujui otomatis tampil di transkrip mahasiswa.</p>
     </div></header>
 
     <?php if ($current_user['role'] !== 'mahasiswa') : ?>

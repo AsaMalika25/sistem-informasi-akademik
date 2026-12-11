@@ -1173,6 +1173,7 @@ footer strong {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+    text-align: center;
 }
 
 .login-card h1 {
@@ -1457,4 +1458,29 @@ footer strong {
 .role-dosen:is(.page-fakultas, .page-prodi, .page-matakuliah, .page-kelas, .page-mahasiswa, .page-dosen) table th:last-child,
 .role-dosen:is(.page-fakultas, .page-prodi, .page-matakuliah, .page-kelas, .page-mahasiswa, .page-dosen) table td:last-child {
     display: none;
+}
+
+.page-krs .krs-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-lg);
+    margin-bottom: var(--space-lg);
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius);
+    background: var(--surface-low);
+    padding: var(--space-md);
+}
+
+.page-krs .krs-summary p {
+    margin: 0;
+}
+
+.page-krs h2 {
+    margin: var(--space-xl) 0 var(--space-sm);
+    font-size: 18px;
+}
+
+.page-krs .krs-action-form {
+    margin-bottom: var(--space-sm);
 }

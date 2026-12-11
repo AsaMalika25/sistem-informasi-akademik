@@ -151,46 +151,55 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $pdo->beginTransaction();
 
                 if ($form_mode === 'update') {
-                    $stmt = $pdo->prepare('SELECT COUNT(*) FROM mahasiswa WHERE nim = ? FOR UPDATE');
+                    $stmt = $pdo->prepare('SELECT kode_prodi, angkatan FROM mahasiswa WHERE nim = ? FOR UPDATE');
                     $stmt->execute([$nim_lama]);
-                    if (!(int) $stmt->fetchColumn()) {
+                    $mahasiswa_lama = $stmt->fetch();
+                    if (!$mahasiswa_lama) {
                         $errors[] = 'Mahasiswa yang akan diperbarui tidak ditemukan.';
                         $pdo->rollBack();
                     } else {
-                        $stmt = $pdo->prepare(
-                            'UPDATE mahasiswa
-                             SET nama_mhs = ?, kode_prodi = ?, angkatan = ?, status_aktif = ?,
-                                 email = ?, alamat = ?, tgl_lahir = ?
-                             WHERE nim = ?'
-                        );
-                        $stmt->execute([
-                            $nama_mhs,
-                            $kode_prodi,
-                            $angkatan,
-                            $status_form,
-                            $email,
-                            $alamat !== '' ? $alamat : null,
-                            $tgl_lahir !== '' ? $tgl_lahir : null,
-                            $nim_lama,
-                        ]);
-
-                        if ($akun_lama_ada) {
-                            if ($password !== '') {
-                                $stmt = $pdo->prepare(
-                                    "UPDATE users SET password_hash = ? WHERE nim = ? AND role = 'mahasiswa'"
-                                );
-                                $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $nim_lama]);
-                            }
+                        $stmt = $pdo->prepare('SELECT COUNT(*) FROM krs WHERE nim = ?');
+                        $stmt->execute([$nim_lama]);
+                        if ((int) $stmt->fetchColumn() > 0
+                            && ($kode_prodi !== $mahasiswa_lama['kode_prodi'] || (int) $angkatan !== (int) $mahasiswa_lama['angkatan'])) {
+                            $errors[] = 'Program studi dan angkatan tidak dapat diubah setelah mahasiswa memiliki KRS.';
+                            $pdo->rollBack();
                         } else {
                             $stmt = $pdo->prepare(
-                                'INSERT INTO users (username, password_hash, role, nim) VALUES (?, ?, ?, ?)'
+                                'UPDATE mahasiswa
+                                 SET nama_mhs = ?, kode_prodi = ?, angkatan = ?, status_aktif = ?,
+                                     email = ?, alamat = ?, tgl_lahir = ?
+                                 WHERE nim = ?'
                             );
-                            $stmt->execute([$nim, password_hash($password, PASSWORD_DEFAULT), 'mahasiswa', $nim]);
-                        }
+                            $stmt->execute([
+                                $nama_mhs,
+                                $kode_prodi,
+                                $angkatan,
+                                $status_form,
+                                $email,
+                                $alamat !== '' ? $alamat : null,
+                                $tgl_lahir !== '' ? $tgl_lahir : null,
+                                $nim_lama,
+                            ]);
 
-                        $pdo->commit();
-                        header('Location: mahasiswa.php?diperbarui=1');
-                        exit;
+                            if ($akun_lama_ada) {
+                                if ($password !== '') {
+                                    $stmt = $pdo->prepare(
+                                        "UPDATE users SET password_hash = ? WHERE nim = ? AND role = 'mahasiswa'"
+                                    );
+                                    $stmt->execute([password_hash($password, PASSWORD_DEFAULT), $nim_lama]);
+                                }
+                            } else {
+                                $stmt = $pdo->prepare(
+                                    'INSERT INTO users (username, password_hash, role, nim) VALUES (?, ?, ?, ?)'
+                                );
+                                $stmt->execute([$nim, password_hash($password, PASSWORD_DEFAULT), 'mahasiswa', $nim]);
+                            }
+
+                            $pdo->commit();
+                            header('Location: mahasiswa.php?diperbarui=1');
+                            exit;
+                        }
                     }
                 } else {
                     $stmt = $pdo->prepare(

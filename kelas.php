@@ -127,19 +127,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $pdo->beginTransaction();
 
                 if ($form_mode === 'update') {
-                    $stmt = $pdo->prepare('SELECT COUNT(*) FROM kelas WHERE id_kelas = ? FOR UPDATE');
+                    $stmt = $pdo->prepare('SELECT kode_mk, periode, label FROM kelas WHERE id_kelas = ? FOR UPDATE');
                     $stmt->execute([(int) $id_kelas_lama]);
-                    if (!(int) $stmt->fetchColumn()) {
+                    $kelas_lama = $stmt->fetch();
+                    if (!$kelas_lama) {
                         $errors[] = 'Kelas yang akan diperbarui tidak ditemukan.';
                         $pdo->rollBack();
                     } else {
                         $stmt = $pdo->prepare(
-                            "SELECT COUNT(*) FROM krs WHERE id_kelas = ? AND status_ambil <> 'Batal'"
+                            "SELECT COUNT(*) AS peserta, SUM(status_ambil = 'Disetujui') AS disetujui
+                             FROM krs WHERE id_kelas = ? AND status_ambil <> 'Batal'"
                         );
                         $stmt->execute([(int) $id_kelas_lama]);
-                        $jumlah_peserta = (int) $stmt->fetchColumn();
+                        $jumlah = $stmt->fetch();
+                        $jumlah_peserta = (int) $jumlah['peserta'];
+                        $jumlah_disetujui = (int) $jumlah['disetujui'];
 
-                        if ((int) $kuota_form < $jumlah_peserta) {
+                        if ($jumlah_peserta > 0 && ($kode_mk !== $kelas_lama['kode_mk']
+                            || $periode_form !== $kelas_lama['periode'] || $label_kelas !== $kelas_lama['label'])) {
+                            $errors[] = 'Mata kuliah, periode, dan label kelas tidak dapat diubah setelah KRS diambil.';
+                            $pdo->rollBack();
+                        } elseif ((int) $kuota_form < $jumlah_peserta) {
                             $errors[] = 'Kuota tidak boleh lebih kecil dari jumlah mahasiswa yang sudah mengambil kelas.';
                             $pdo->rollBack();
                         } else {
@@ -159,7 +167,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                 $jam_selesai,
                                 $ruang,
                                 (int) $kuota_form,
-                                (int) $kuota_form - $jumlah_peserta,
+                                (int) $kuota_form - $jumlah_disetujui,
                                 (int) $id_kelas_lama,
                             ]);
                             $pdo->commit();

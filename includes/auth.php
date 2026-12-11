@@ -49,7 +49,7 @@ function role_can_access(string $role, string $page): bool
 {
     $pages = [
         'admin' => ['index', 'fakultas', 'prodi', 'matakuliah', 'kelas', 'mahasiswa', 'dosen', 'krs', 'nilai', 'transkrip'],
-        'dosen' => ['fakultas', 'prodi', 'matakuliah', 'kelas', 'mahasiswa', 'dosen', 'krs', 'nilai', 'transkrip'],
+        'dosen' => ['nilai'],
         'mahasiswa' => ['krs', 'transkrip'],
     ];
 
@@ -59,7 +59,7 @@ function role_can_access(string $role, string $page): bool
 function role_can_manage(string $role, string $resource): bool
 {
     if ($role === 'admin') {
-        return in_array($resource, ['fakultas', 'prodi', 'matakuliah', 'kelas', 'mahasiswa', 'dosen'], true);
+        return in_array($resource, ['fakultas', 'prodi', 'matakuliah', 'kelas', 'mahasiswa', 'dosen', 'krs'], true);
     }
 
     return $role === 'dosen' && $resource === 'nilai';

@@ -104,27 +104,38 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (empty($errors)) {
             try {
                 if ($form_mode === 'update') {
-                    $stmt = $pdo->prepare('SELECT COUNT(*) FROM mata_kuliah WHERE kode_mk = ?');
+                    $stmt = $pdo->prepare('SELECT sks, semester, kode_prodi, sifat FROM mata_kuliah WHERE kode_mk = ?');
                     $stmt->execute([$kode_mk_lama]);
-                    if (!(int) $stmt->fetchColumn()) {
+                    $mata_kuliah_lama = $stmt->fetch();
+                    if (!$mata_kuliah_lama) {
                         $errors[] = 'Mata kuliah yang akan diperbarui tidak ditemukan.';
                     } else {
-                        $stmt = $pdo->prepare(
-                            'UPDATE mata_kuliah
-                             SET kode_mk = ?, nama_mk = ?, sks = ?, semester = ?, sifat = ?, kode_prodi = ?
-                             WHERE kode_mk = ?'
-                        );
-                        $stmt->execute([
-                            $kode_mk,
-                            $nama_mk,
-                            (int) $sks_form,
-                            (int) $semester_form,
-                            $sifat_form,
-                            $kode_prodi,
-                            $kode_mk_lama,
-                        ]);
-                        header('Location: matakuliah.php?diperbarui=1');
-                        exit;
+                        $stmt = $pdo->prepare('SELECT COUNT(*) FROM krs r JOIN kelas k ON k.id_kelas = r.id_kelas WHERE k.kode_mk = ?');
+                        $stmt->execute([$kode_mk_lama]);
+                        if ((int) $stmt->fetchColumn() > 0
+                            && ((int) $sks_form !== (int) $mata_kuliah_lama['sks']
+                                || (int) $semester_form !== (int) $mata_kuliah_lama['semester']
+                                || $kode_prodi !== $mata_kuliah_lama['kode_prodi']
+                                || $sifat_form !== $mata_kuliah_lama['sifat'])) {
+                            $errors[] = 'SKS, semester, sifat, dan program studi tidak dapat diubah setelah mata kuliah memiliki KRS.';
+                        } else {
+                            $stmt = $pdo->prepare(
+                                'UPDATE mata_kuliah
+                                 SET kode_mk = ?, nama_mk = ?, sks = ?, semester = ?, sifat = ?, kode_prodi = ?
+                                 WHERE kode_mk = ?'
+                            );
+                            $stmt->execute([
+                                $kode_mk,
+                                $nama_mk,
+                                (int) $sks_form,
+                                (int) $semester_form,
+                                $sifat_form,
+                                $kode_prodi,
+                                $kode_mk_lama,
+                            ]);
+                            header('Location: matakuliah.php?diperbarui=1');
+                            exit;
+                        }
                     }
                 } else {
                     $stmt = $pdo->prepare(

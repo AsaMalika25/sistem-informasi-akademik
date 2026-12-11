@@ -32,8 +32,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $status_krs = $stmt->fetchColumn();
         if ($status_krs === false) {
             $errors[] = 'KRS tidak ditemukan atau kelas bukan tanggung jawab dosen yang sedang login.';
-        } elseif ($form_mode === 'tambah' && $status_krs !== 'Disetujui') {
-            $errors[] = 'Nilai hanya dapat ditambahkan untuk KRS yang sudah disetujui.';
+        } elseif ($form_mode !== 'hapus' && $status_krs !== 'Disetujui') {
+            $errors[] = 'Nilai hanya dapat diisi untuk KRS yang sudah disetujui.';
         }
     }
 

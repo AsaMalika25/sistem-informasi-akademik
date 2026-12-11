@@ -58,18 +58,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     <small>Universitas Muhammadiyah Prof. Dr. Hamka</small>
                 </span>
             </div>
-
-            <div class="login-semester">
-                <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
-                <span>Gasal 2026/2027</span>
-            </div>
         </header>
 
         <main class="login-main">
             <section class="login-card" id="login-card" aria-labelledby="login-heading">
                 <header class="login-card-heading">
-                    <h1 id="login-heading">Masuk ke Portal Akademik</h1>
-                    <p>Pilih peran Anda dan gunakan kredensial kampus yang terdaftar.</p>
+                    <h1 id="login-heading">WELCOME TO SIAKAD</h1>
+                    <p>Silahkan login dengan akun masing-masing.</p>
                 </header>
 
                 <div class="login-role-tabs" role="tablist" aria-label="Pilih peran pengguna">
@@ -87,7 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     <?php endif; ?>
 
                     <label class="login-field">
-                        <span id="identifier-label">Nomor Induk Mahasiswa (NIM)</span>
+                        <span id="identifier-label">Username</span>
                         <input
                             id="identifier-input"
                             name="identifier"
@@ -131,11 +126,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         <small>atau</small>
                         <span></span>
                     </div>
-
-                    <button class="login-sso" type="button">
-                        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-                        <span>Masuk dengan SSO Kampus</span>
-                    </button>
                 </form>
             </section>
         </main>
@@ -149,9 +139,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     <script>
         (() => {
             const roles = {
-                mahasiswa: ['Nomor Induk Mahasiswa (NIM)', 'Contoh: 2023104018'],
-                dosen: ['Nomor Induk Dosen Nasional (NIDN)', 'Contoh: 0415087802'],
-                admin: ['Username Superadmin', 'Masukkan username superadmin'],
+                mahasiswa: ['Username', 'Contoh: 2023104018'],
+                dosen: ['Username', 'Contoh: 0415087802'],
+                admin: ['Username', 'Masukkan username superadmin'],
             };
             const tabs = document.querySelectorAll('[role="tab"]');
             const label = document.getElementById('identifier-label');
